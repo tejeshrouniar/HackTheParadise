@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "prebuild": "node scripts/build-og-image.mjs",
     "dev": "vite",
     "dev:client": "vite",
     "dev:server": "node server/index.js",

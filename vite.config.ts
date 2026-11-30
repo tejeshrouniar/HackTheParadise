@@ -1,10 +1,21 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  const searchVerification = env.VITE_GOOGLE_SITE_VERIFICATION?.trim();
+  return {
   base: "./",
-  plugins: [react()],
+  plugins: [react(), {
+    name: "search-console-verification",
+    transformIndexHtml(html) {
+      const tag = searchVerification
+        ? `<meta name="google-site-verification" content="${searchVerification.replace(/[&\"<>]/g, (character) => ({ "&": "&amp;", "\"": "&quot;", "<": "&lt;", ">": "&gt;" })[character]!)}" />`
+        : "";
+      return html.replace("<!-- GOOGLE_SITE_VERIFICATION -->", tag);
+    },
+  }],
   build: {
     rollupOptions: {
       output: {
@@ -30,4 +41,5 @@ export default defineConfig({
       },
     },
   },
+  };
 });

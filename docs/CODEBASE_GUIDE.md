@@ -6,6 +6,13 @@ This document maps the running app and its sources so developers can make change
 
 `index.html` loads `src/main.tsx`. `main.tsx` installs global styles, auth, error handling, and toast notifications. `src/App.tsx` waits for session discovery and composes profile, preferences, progress, music, and avatar providers. `src/layouts/AppShell.tsx` owns the hash routes, shared navigation, dialogs, and lazy-loaded screens.
 
+<<<<<<< Updated upstream
+=======
+Search metadata is maintained by `src/lib/seo.ts` and applied by `AppShell.tsx`; analytics consent/tracking lives in `src/lib/analytics.ts` and `src/features/library/AnalyticsNotice.tsx`. Static crawl files and hosting notes are in `public/` and [the SEO setup guide](SEO_SETUP.md). The published Vite app is client-rendered, so these route metadata changes do not provide server-side rendering.
+
+The shell's quest search indexes the story catalog and tutorial lessons together. It uses the same account-scoped progress and sequential gates as the level routes, labels locked results, and never indexes protected hint or solution bodies.
+
+>>>>>>> Stashed changes
 | Route or area | Main entry | Owns |
 | --- | --- | --- |
 | Home | `src/features/learning/Dashboard.tsx`, `src/features/adventure/JourneyTrail.tsx` | Current region, player movement, quest landmarks, and chapter access |

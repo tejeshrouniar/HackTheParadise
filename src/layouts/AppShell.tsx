@@ -31,6 +31,21 @@ import { errorMessage } from "../lib/validation";
 import { MiniPlayer } from "../features/tools/MiniPlayer";
 import "../styles/adventure.css";
 import "../styles/trail.css";
+<<<<<<< Updated upstream
+=======
+import "../styles/storybooks.css";
+import "../styles/first-visit-guide.css";
+import "../styles/book-viewport.css";
+import { metadataForRoute, updatePageMetadata } from "../lib/seo";
+import { trackPageView } from "../lib/analytics";
+import { AnalyticsNotice } from "../features/library/AnalyticsNotice";
+const guideStorageKey = "htp-first-visit-guide-v1";
+type SearchEntry = {
+  route: string; bookId: string; bookTitle: string;
+  number: number; title: string; topic: string;
+  complete: boolean; unlocked: boolean;
+};
+>>>>>>> Stashed changes
 const CharacterStudio = lazy(() =>
   import("../features/adventure/CharacterStudio").then((module) => ({
     default: module.CharacterStudio,
@@ -107,6 +122,10 @@ export function AppShell() {
     return () => window.removeEventListener("hashchange", listener);
   }, []);
   useEffect(() => {
+    updatePageMetadata(route);
+    trackPageView(route);
+  }, [route]);
+  useEffect(() => {
     if (isPasswordRecovery) setAuth(true);
   }, [isPasswordRecovery]);
   useEffect(() => {
@@ -182,6 +201,7 @@ export function AppShell() {
         >
           Skip to content
         </a>
+<<<<<<< Updated upstream
         {mobile && (
           <button
             className="sc-mobile-scrim"
@@ -306,6 +326,47 @@ export function AppShell() {
             <Suspense fallback={<Loading label="Opening your workspace…" />}>
               {route.startsWith("quest/") && !canEnterLevel(Number(route.split("/")[1]), completed) ? (
                 <section className="sc-page sc-locked-scene"><h1>This level is still locked</h1><p>Follow the story in order to reach this place.</p><button className="sc-button" onClick={() => openQuest(journeyProgress(completed).next)}>Continue your story</button></section>
+=======
+        <PageTurnProvider routeKey={route}><GrimoireHeaderSlot.Provider value={headerSlot}>
+        {!inLibrary && <LibraryBookmarks
+          onLibrary={() => navigate("bookshelf")}
+          onLeaderboard={() => navigate(LEADERBOARD_ROUTE)} leaderboardOpen={route === LEADERBOARD_ROUTE}
+          onProfile={() => navigate("library/profile")} profileOpen={route === "library/profile"}
+          onSignIn={() => setAuth(true)}
+          onAccount={() => navigate("library/account")} onTools={openTools} onSearch={() => setSearch(true)}
+          chapterRef={setHeaderSlot} toolsOpen={tools}
+        />}
+        <div className="sc-workspace" {...(tools ? { inert: "" } : {})}>
+          {!inLibrary && <nav className="htp-breadcrumbs" aria-label="Breadcrumb"><ol><li><button type="button" onClick={() => navigate("entrance")}>Library</button></li><li aria-hidden="true">›</li><li aria-current="page">{metadataForRoute(route).title.split(" | ")[0]}</li></ol></nav>}
+          <main id="main-content" className="sc-route-turn" key={inLibrary ? "library" : route} tabIndex={-1}>
+            <Suspense fallback={<BookNotice title="Turning the page"><Loading label="Opening your book…" /></BookNotice>}>
+              {flipRoute && <RoutePageTurn direction={pageTurn} chapterToChapter={levelRoutes.includes(previousRoute) && levelRoutes.includes(route)} />}
+              {inLibrary ? (
+                <LibraryEntrance
+                  inside={route === "bookshelf"}
+                  focusRoom={returnToRoom}
+                  onEnter={() => navigate("bookshelf")}
+                  onExit={() => navigate("entrance")}
+                  bookmark={<><nav className="htp-foyer-shortcuts" aria-label="Library shortcuts"><LeaderboardBookmark onClick={() => navigate(LEADERBOARD_ROUTE)} /><ProfileBookmark onClick={() => navigate("library/profile")} /><AccountBookmark onAccount={() => navigate("library/account")} onSignIn={() => setAuth(true)} /></nav><ToolsBookmark open={tools} onClick={openTools} /></>}
+                  onOpenBook={(book) => {
+                    if (book.storyId) { setSelectedBookId(book.storyId); setSelectedChapterId(null); }
+                    navigate(book.route);
+                  }}
+                />
+              ) : route.startsWith("book-level/") ? (
+                <BookLevel
+                  bookId={activeBookId}
+                  chapterId={route.slice("book-level/".length)}
+                  onLevels={() => navigate("learn")}
+                  onStoryFilm={openBookMovie}
+                  onChapterChange={(id) => {
+                    setSelectedChapterId(id);
+                    navigate(`book-level/${id}`);
+                  }}
+                />
+              ) : lockedQuest ? (
+                <div className="sc-page"><Grimoire label="A page yet to be written" left={<><h1>This level is still locked</h1><p>Follow the story in order to reach this place.</p></>} right={<><h2>Your next page</h2><button className="sc-button" onClick={() => openQuest(journeyProgress(completed).next)}>Continue your story</button></>} /></div>
+>>>>>>> Stashed changes
               ) : route.startsWith("quest/") ? (
                 <Quest
                   key={route}
@@ -423,6 +484,13 @@ export function AppShell() {
             />
           )}
         </Suspense>
+<<<<<<< Updated upstream
+=======
+        {!guideDismissed && routeGuideStep >= 0 && !auth && !tools && !search && !journal && !playground && !character && !isPasswordRecovery && !(user && profileLoading) && !(profile && !profile.onboarding_completed) && (
+          <FirstVisitGuide key={route} step={routeGuideStep} pageTurning={flipRoute} onDismiss={dismissGuide} />
+        )}
+        <AnalyticsNotice />
+>>>>>>> Stashed changes
       </div>
     </MotionConfig>
   );
